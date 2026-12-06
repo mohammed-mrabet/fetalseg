@@ -62,7 +62,13 @@ flowchart LR
 
 ## Démarrage
 
-### Sur Kaggle (GPU gratuit) – recommandé
+### Sur Google Colab (GPU T4 gratuit)
+
+[![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mohammed-mrabet/fetalseg/blob/main/notebooks/FetalSeg_Colab.ipynb)
+
+*Exécution → Modifier le type d'exécution → GPU T4*, puis lancez les cellules. Les modèles sont enregistrés dans Google Drive : une session interrompue ne fait rien perdre, et un modèle déjà entraîné n'est pas relancé.
+
+### Sur Kaggle (GPU gratuit)
 
 1. Importez [`notebooks/FetalSeg_Kaggle.ipynb`](notebooks/FetalSeg_Kaggle.ipynb) dans Kaggle.
 2. Activez *GPU T4* et *Internet* dans les paramètres du notebook.

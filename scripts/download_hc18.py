@@ -11,11 +11,17 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import shutil
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
 
-BASE = "https://zenodo.org/records/1327317/files/{name}?download=1"
+# Zenodo répond parfois 504 (serveur surchargé) : plusieurs adresses et plusieurs essais.
+URLS = (
+    "https://zenodo.org/records/1327317/files/{name}?download=1",
+    "https://zenodo.org/api/records/1327317/files/{name}/content",
+)
 FILES = {
     "training_set.zip": "00eb8198b9a505b2b3a6dfc740382497",
     "training_set_pixel_size_and_HC.csv": "c0761518fece2bd2d2ad4218f2cd9777",
@@ -32,13 +38,36 @@ def md5(path: Path) -> str:
     return h.hexdigest()
 
 
-def download(out: Path) -> None:
+def fetch(name: str, dest: Path, attempts: int = 6) -> None:
+    last = None
+    for i in range(attempts):
+        url = URLS[i % len(URLS)].format(name=name)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "fetalseg-downloader/0.1"})
+            with urllib.request.urlopen(req, timeout=180) as r, dest.open("wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            return
+        except Exception as e:  # 504, coupure réseau...
+            last = e
+            wait = min(60, 5 * 2**i)
+            print(f"  essai {i + 1}/{attempts} échoué ({e}) ; nouvel essai dans {wait} s")
+            time.sleep(wait)
+    raise RuntimeError(f"Impossible de télécharger {name} : {last}. Téléchargez les fichiers à la main "
+                       "depuis https://zenodo.org/records/1327317 puis utilisez --from-dir.")
+
+
+def download(out: Path, from_dir: Path | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name, expected in FILES.items():
         dest = out / name
+        if from_dir is not None and not dest.is_file():
+            found = next(iter(from_dir.rglob(name)), None)
+            if found is None:
+                raise FileNotFoundError(f"{name} introuvable dans {from_dir}")
+            shutil.copy(found, dest)
         if not dest.is_file() or md5(dest) != expected:
             print(f"Téléchargement de {name}…")
-            urllib.request.urlretrieve(BASE.format(name=name), dest)
+            fetch(name, dest)
         got = md5(dest)
         if got != expected:
             raise RuntimeError(f"{name} : MD5 {got} au lieu de {expected} (fichier corrompu ou modifié)")
@@ -60,4 +89,6 @@ def download(out: Path) -> None:
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--out", default="data/hc18")
-    download(Path(p.parse_args().out))
+    p.add_argument("--from-dir", help="dossier contenant les 4 fichiers déjà téléchargés (ex. un dataset Kaggle)")
+    a = p.parse_args()
+    download(Path(a.out), Path(a.from_dir) if a.from_dir else None)
