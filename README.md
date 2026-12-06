@@ -1,4 +1,5 @@
 # FetalSeg – Segmentation de la tête fœtale et mesure du périmètre crânien
+![Démo FetalSeg : contour prédit et périmètre crânien](docs/demo.png)
 
 ![CI](https://github.com/mohammed-mrabet/fetalseg/actions/workflows/ci.yml/badge.svg)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C) ![Hugging Face](https://img.shields.io/badge/Hugging%20Face-SegFormer%20%7C%20DINOv2-FFD21E) ![Licence](https://img.shields.io/badge/licence-MIT-475569)
