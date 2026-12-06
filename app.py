@@ -23,7 +23,19 @@ WARNING = ("Démonstration technique, pas un dispositif médical. "
            "Les mesures ne doivent pas être utilisées pour une décision clinique.")
 
 
-def build_demo(checkpoints: list[str], examples: list[str] | None = None):
+def pixel_sizes(csv_path: str | None) -> dict[str, float]:
+    """Taille de pixel de chaque image, lue dans le CSV de HC18 (colonne « pixel size(mm) »)."""
+    if not csv_path:
+        return {}
+    import pandas as pd
+
+    df = pd.read_csv(csv_path)
+    fcol = next(c for c in df.columns if "filename" in c.lower())
+    pcol = next(c for c in df.columns if "pixel" in c.lower())
+    return dict(zip(df[fcol].astype(str).str.strip(), df[pcol].astype(float), strict=True))
+
+
+def build_demo(checkpoints: list[str], examples: list[str] | None = None, pixel_csv: str | None = None):
     import gradio as gr
 
     predictor = Predictor(checkpoints)
@@ -54,7 +66,8 @@ def build_demo(checkpoints: list[str], examples: list[str] | None = None):
                 out_txt = gr.Markdown()
         btn.click(run, [img, px], [out_img, out_txt])
         if examples:
-            gr.Examples([[e, 0.15] for e in examples], [img, px])
+            sizes = pixel_sizes(pixel_csv)
+            gr.Examples([[e, round(sizes.get(Path(e).name, 0.15), 4)] for e in examples], [img, px])
     return demo
 
 
@@ -62,6 +75,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--checkpoints", nargs="+", required=True)
     p.add_argument("--examples", nargs="*")
+    p.add_argument("--pixel-csv", help="CSV HC18 donnant la taille de pixel des images d'exemple")
     p.add_argument("--share", action="store_true", help="lien public temporaire (Colab, Kaggle)")
     a = p.parse_args()
-    build_demo(a.checkpoints, a.examples).launch(share=a.share)
+    build_demo(a.checkpoints, a.examples, a.pixel_csv).launch(share=a.share)
