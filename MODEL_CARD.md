@@ -1,6 +1,6 @@
 # Fiche du modèle – FetalSeg
 
-Cette fiche suit le modèle des *model cards* (Mitchell et al., 2019). Les cases « à compléter » le restent tant que l'entraînement sur HC18 n'a pas été lancé.
+Cette fiche suit le modèle des *model cards* (Mitchell et al., 2019). Modèle retenu : **DINOv2-small affiné** (5 plis), entraîné sur un GPU T4.
 
 ## Usage prévu
 
@@ -29,9 +29,16 @@ Intervalles de confiance à 95 % : bootstrap sur les examens (2 000 tirages). Un
 
 ## Résultats
 
-| Modèle | ADF (mm) | Dice | HD (mm) | Échecs |
-|---|---|---|---|---|
-| à compléter | | | | |
+Pli 0 (200 images de validation), pleine résolution, test-time augmentation, IC 95 % par bootstrap sur les examens :
+
+| Modèle | ADF (mm) | Biais DF (mm) | Dice | HD (mm) | Échecs |
+|---|---|---|---|---|---|
+| DINOv2-small affiné | 1,83 (1,60–2,07) | +0,10 | 0,9815 | 1,18 | 0/200 |
+| SegFormer-B2 | 1,85 (1,60–2,12) | −0,07 | 0,9809 | 1,24 | 0/200 |
+| U-Net | 1,93 (1,64–2,24) | +0,38 | 0,9802 | 1,28 | 0/200 |
+| DINOv2-small figé | 2,17 (1,84–2,56) | +0,63 | 0,9771 | 1,47 | 0/200 |
+
+Validation croisée du modèle retenu (5 plis, 999 images prédites hors entraînement) : **ADF 1,76 mm (IC 95 % : 1,65 – 1,87)**, erreur relative 1,09 %, Dice 0,980, 95,0 % des mesures à ±5 mm, aucune image sans mesure. Score sur le jeu de test officiel : à compléter après soumission.
 
 Analyse par taille de tête (terciles du périmètre) et pires cas : voir `report.md` dans le dossier de chaque modèle.
 
@@ -40,7 +47,9 @@ Analyse par taille de tête (terciles du périmètre) et pires cas : voir `repor
 - **Un seul centre** : les performances sur d'autres échographes, réglages ou populations ne sont pas connues.
 - **Plan de coupe supposé correct** : sur une image hors plan, le modèle peut renvoyer une ellipse plausible mais fausse. La confiance moyenne affichée par la démo n'est pas calibrée.
 - **Têtes partiellement hors champ** : l'ellipse est extrapolée à partir du crâne visible ; l'erreur augmente avec la part cachée.
-- **Petites têtes** (début de grossesse) : en général plus difficiles, à vérifier dans l'analyse par tranche.
+- **Taille de tête** : erreur absolue plus élevée pour les grandes têtes (2,40 mm contre 1,37 mm), erreur relative plus élevée pour les petites (1,42 % contre 0,98 %).
+- **Erreurs rares mais importantes** : 5 % des images dépassent 5 mm d'erreur (maximum 13 mm).
+- **Confiance non calibrée** : aucune corrélation avec l'erreur (Spearman −0,01). Elle ne doit pas servir à trier les mesures à vérifier.
 - **Variabilité de la référence** : un seul annotateur par image.
 
 ## Reproductibilité
