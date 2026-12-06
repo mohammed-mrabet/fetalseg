@@ -1,0 +1,10 @@
+# SegFormer-B2 pré-entraîné (ImageNet), décodeur appris avec un lr 10 fois plus grand
+name: segformer_b2
+model: segformer
+model_kwargs: {checkpoint: nvidia/mit-b2}
+input_size: [512, 352]
+epochs: 60
+batch_size: 8
+lr: 6.0e-5
+weight_decay: 1.0e-2
+patience: 12

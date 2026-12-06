@@ -1,0 +1,10 @@
+# U-Net écrit à la main : la référence du projet (entraînement complet, ~25 min sur un GPU T4)
+name: unet
+model: unet
+model_kwargs: {base: 32, depth: 4, dropout: 0.1, deep_supervision: true}
+input_size: [512, 352]
+epochs: 80
+batch_size: 8
+lr: 1.0e-3
+weight_decay: 1.0e-4
+patience: 15

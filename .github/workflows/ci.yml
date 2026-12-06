@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Dépendances (PyTorch CPU)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[pretrained,dev]"
+      - name: Lint (ruff)
+        run: ruff check src tests scripts app.py
+      - name: Tests (ellipse, données, métriques, modèles, pipeline complet)
+        run: pytest -q
+      - name: Entraînement et évaluation rapides sur données synthétiques
+        run: make smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rapport-smoke
+          path: runs/smoke_fold0/*.md

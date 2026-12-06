@@ -1,0 +1,13 @@
+# Vérification rapide sur CPU avec le jeu synthétique (tests et CI)
+name: smoke
+model: unet
+model_kwargs: {base: 16, depth: 4, dropout: 0.0, deep_supervision: true}
+data_root: data/synthetic
+input_size: [256, 176]
+epochs: 2
+batch_size: 4
+lr: 2.0e-3
+num_workers: 0
+amp: false
+mlflow: false
+warmup_epochs: 1

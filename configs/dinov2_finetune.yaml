@@ -1,0 +1,10 @@
+# Foundation model DINOv2 affiné : encodeur entraîné avec un lr 10 fois plus petit que le décodeur
+name: dinov2_finetune
+model: dinov2_finetune
+model_kwargs: {checkpoint: facebook/dinov2-small}
+input_size: [518, 350]
+epochs: 50
+batch_size: 8
+lr: 2.0e-4
+weight_decay: 1.0e-2
+patience: 12

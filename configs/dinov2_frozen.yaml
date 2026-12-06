@@ -1,0 +1,10 @@
+# Foundation model DINOv2 figé : seul le décodeur apprend (qualité des features telles quelles)
+name: dinov2_frozen
+model: dinov2_frozen
+model_kwargs: {checkpoint: facebook/dinov2-small}
+input_size: [518, 350]   # multiples de 14 (taille de patch de DINOv2)
+epochs: 50
+batch_size: 8
+lr: 1.0e-3
+weight_decay: 1.0e-4
+patience: 12
